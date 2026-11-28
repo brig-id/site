@@ -1,6 +1,6 @@
 ---
 import Base from "~/layouts/Base.astro";
-import { DEV_PAGES } from "~/data/developers";
+import { DEV_GROUPS, OVERVIEW } from "~/data/developers";
 
 interface Props {
   /** Page title, without the site name. */
@@ -17,43 +17,64 @@ const { title, description, lead, accent, intro } = Astro.props;
 const here = Astro.url.pathname.endsWith("/")
   ? Astro.url.pathname
   : `${Astro.url.pathname}/`;
+const current = (href: string) => (href === here ? "page" : undefined);
 ---
 
 <Base title={title} description={description}>
-  <section class="page-hero">
-    <div class="shell">
-      <p class="eyebrow">Developers</p>
-      <h1>
-        {lead} <span class="accent spectrum">{accent}</span>
-      </h1>
-      <p class="lead">{intro}</p>
-    </div>
-  </section>
-
+  <!-- The menu and the page start at the same height: the heading belongs to
+  the page's column, so the menu is not pushed below it. -->
   <section class="section devdocs">
     <div class="shell dev-grid">
       <nav class="dev-nav" aria-label="Developer pages">
-        <ul>
-          {DEV_PAGES.map((page) => (
-            <li>
-              <a
-                href={page.href}
-                aria-current={page.href === here ? "page" : undefined}
-              >
-                {page.title}
-              </a>
-            </li>
-          ))}
+        <p class="eyebrow">Developers</p>
+        <ul class="dev-nav-top">
+          <li>
+            <a href={OVERVIEW.href} aria-current={current(OVERVIEW.href)}>
+              {OVERVIEW.title}
+            </a>
+          </li>
         </ul>
+        {DEV_GROUPS.map((group) => (
+          <div class="dev-nav-group">
+            <p class="dev-nav-title">{group.title}</p>
+            <ul>
+              {group.pages.map((page) => (
+                <li>
+                  <a href={page.href} aria-current={current(page.href)}>
+                    {page.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       <div class="dev-body">
+        <header class="dev-head">
+          <h1>
+            {lead} <span class="accent spectrum">{accent}</span>
+          </h1>
+          <p class="lead">{intro}</p>
+        </header>
         <slot />
       </div>
     </div>
   </section>
 </Base>
 
+<script>
+  // On a narrow screen the menu is one line to slide through: bring the
+  // current page into view.
+  document
+    .querySelector('.dev-nav [aria-current="page"]')
+    ?.scrollIntoView({ block: "nearest", inline: "center" });
+</script>
+
 <style is:global>
+  .devdocs {
+    padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 3.5rem));
+  }
+
   .dev-grid {
     display: grid;
     grid-template-columns: 13rem minmax(0, 1fr);
@@ -63,19 +84,36 @@ const here = Astro.url.pathname.endsWith("/")
 
   .dev-nav {
     position: sticky;
-    top: 6rem;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.1rem;
+    max-height: calc(100vh - var(--header-h) - 3rem);
+    overflow-y: auto;
   }
 
   .dev-nav ul {
     display: grid;
-    gap: 0.2rem;
+    gap: 0.1rem;
     border-left: 1px solid var(--line);
+  }
+
+  .dev-nav-group {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .dev-nav-title {
+    color: var(--text-3);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   .dev-nav a {
     display: block;
     margin-left: -1px;
-    padding: 0.45rem 0 0.45rem 1rem;
+    padding: 0.4rem 0 0.4rem 1rem;
     border-left: 2px solid transparent;
     color: var(--text-2);
     font-size: 0.95rem;
@@ -89,6 +127,17 @@ const here = Astro.url.pathname.endsWith("/")
     border-left-color: var(--amber);
     color: var(--text);
     font-weight: 500;
+  }
+
+  .dev-head {
+    display: grid;
+    gap: 1.1rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .dev-head h1 {
+    max-width: 20ch;
+    font-size: clamp(2.1rem, 4.6vw, 3.3rem);
   }
 
   .dev-body {
@@ -167,6 +216,88 @@ const here = Astro.url.pathname.endsWith("/")
     text-decoration: underline;
   }
 
+  .devdocs .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+  .devdocs .fact {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.25rem;
+  }
+
+  .devdocs .fact h2 {
+    font-size: 1.05rem;
+  }
+
+  .devdocs .fact p {
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .devdocs .group-title span {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .devdocs .tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    gap: 1rem;
+  }
+
+  .devdocs .track {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 1.25rem;
+  }
+
+  .devdocs .track .icon {
+    font-size: 1.5rem;
+    color: var(--amber);
+  }
+
+  .devdocs .track-title {
+    font-weight: 560;
+    color: var(--text);
+  }
+
+  .devdocs .track-text {
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .devdocs .group-title {
+    margin-top: 0.5rem;
+    color: var(--text-3);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .devdocs .table-scroll {
+    overflow-x: auto;
+  }
+
+  /* A table that compares: the first column is a label, not half the row. */
+  .devdocs .ref-compare tbody th {
+    width: 9rem;
+  }
+
+  .devdocs .ref-compare {
+    min-width: 34rem;
+  }
+
+  .devdocs .ref thead a {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
   .devdocs .next {
     display: flex;
     flex-wrap: wrap;
@@ -177,17 +308,38 @@ const here = Astro.url.pathname.endsWith("/")
 
   @media (max-width: 52rem) {
     .dev-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
     }
 
+    /* One line of pages to slide through, the groups' names between them. */
     .dev-nav {
       position: static;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      max-height: none;
+      padding-bottom: 0.4rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .dev-nav .eyebrow {
+      display: none;
+    }
+
+    .dev-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dev-nav-title {
+      padding-left: 0.6rem;
     }
 
     .dev-nav ul {
       display: flex;
-      flex-wrap: wrap;
       gap: 0.4rem;
       border-left: 0;
     }
