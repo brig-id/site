@@ -1,0 +1,160 @@
+---
+import Developers from "~/layouts/Developers.astro";
+import { GROVE, GROVE_RELEASES, GROVE_RESTORE } from "~/data/developers";
+
+const secrets = `git clone https://github.com/brig-id/server-grove && cd server-grove
+cp deploy/grove.env.example deploy/grove.env    # then edit it: domain, image, bucket
+mkdir -p deploy/secrets && umask 077
+openssl rand -hex 32     > deploy/secrets/master_key        # keep a copy offline
+openssl rand -base64 32  > deploy/secrets/replica_sse_key   # keep a copy offline
+printf %s "<access key id>"     > deploy/secrets/replica_key_id
+printf %s "<secret access key>" > deploy/secrets/replica_secret
+sudo chown 65532:65532 deploy/secrets/*          # the services' user reads them`;
+
+const env = `BRIGID_DOMAIN=id.example.org
+GROVE_IMAGE=ghcr.io/brig-id/grove:vX.Y.Z         # a release: see the releases
+GROVE_PORT=8080                                  # where your proxy reaches grove
+REPLICA_ENDPOINT=https://<account>.r2.cloudflarestorage.com
+REPLICA_BUCKET=grove-replica`;
+
+const up = `docker compose -f deploy/compose.yaml --env-file deploy/grove.env up -d
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env logs grove     # the setup link`;
+
+const update = `# in deploy/grove.env:  GROVE_IMAGE=ghcr.io/brig-id/grove:vX.Y.Z   (the new release)
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env up -d
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env exec grove /grove --version`;
+
+const restore = `# 1. grove and Litestream stopped (on a new machine: nothing to do).
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env down
+# 2. The database, from the replica into a new volume.
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env \\
+  run --rm --no-deps --user 0:0 --entrypoint /bin/sh litestream -c '
+  LITESTREAM_ACCESS_KEY_ID="$(cat /run/secrets/replica_key_id)" \\
+  LITESTREAM_SECRET_ACCESS_KEY="$(cat /run/secrets/replica_secret)" \\
+  litestream restore -config /etc/litestream.yml /data/brigid.db &&
+  chown -R 65532:65532 /data'
+# 3. grove and Litestream, on the restored database.
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env up -d`;
+---
+
+<Developers
+  title="grove · Run a server · Developers"
+  description="Install, update and restore grove, the brig·id server for a community: a container image and a compose file, with its database replicated to an S3-compatible bucket."
+  lead="grove,"
+  accent="a container, replicated."
+  intro="The edition for a community, an association or a public server: the same server as seedling, as an image, on a machine of its own. Beside it, Litestream copies every change of the database to an S3-compatible bucket within a minute and keeps a week of history: a lost machine loses at most the last minute."
+>
+  <div class="prose rise">
+    <h2 id="needs">What you need</h2>
+    <ul>
+      <li>A machine with Docker and Compose.</li>
+      <li>
+        A domain name, and a reverse proxy in front that holds its certificate
+        and <em>replaces</em> <code>X-Forwarded-For</code>.
+      </li>
+      <li>
+        An S3-compatible bucket for the replica (Cloudflare R2, Backblaze B2,
+        MinIO) and an access key for it.
+      </li>
+    </ul>
+
+    <h2 id="install">Install</h2>
+    <h3>1. The repository and the four secrets</h3>
+    <p>
+      Each secret is a file. The master key encrypts the database; the second
+      key encrypts the replica, and the bucket never keeps it.
+    </p>
+  </div>
+  <pre class="code rise"><code>{secrets}</code></pre>
+
+  <div class="prose rise">
+    <h3>2. Its settings</h3>
+    <p>
+      grove is configured by its environment alone, in
+      <code>deploy/grove.env</code>. Name the image of a release;{" "}
+      <a href={GROVE_RELEASES}>the releases</a> list them.
+    </p>
+  </div>
+  <pre class="code rise"><code>{env}</code></pre>
+
+  <div class="prose rise">
+    <h3>3. Start it</h3>
+    <p>
+      grove listens in plain HTTP on <code>127.0.0.1:8080</code>, for your
+      proxy. Its first start prints the setup link of the first administrator.
+    </p>
+  </div>
+  <pre class="code rise"><code>{up}</code></pre>
+  <div class="prose rise">
+    <p>
+      <strong>
+        Keep a copy of <code>master_key</code> and
+        <code>replica_sse_key</code> away from the machine.
+      </strong>{" "}
+      Without the first the database cannot be read; without the second, neither
+      can the replica. Then:{" "}
+      <a href="/developers/servers/operate/">Operate it</a>.
+    </p>
+
+    <h2 id="update">Update</h2>
+    <p>
+      A release of grove is an image. Name the new one in
+      <code>deploy/grove.env</code> and start the compose file again: the
+      container is replaced, its database and its keys stay, and the server
+      brings the database up to date when it starts.
+    </p>
+  </div>
+  <pre class="code rise"><code>{update}</code></pre>
+  <div class="prose rise">
+    <p>
+      <a href={GROVE_RELEASES}>The releases</a> say what each version changes.
+      Nothing updates a grove for you, unless you set that up: the project's own
+      server, helm.brig.id, is a grove that takes each release by itself.
+    </p>
+
+    <h2 id="restore">The machine is lost: restore</h2>
+    <p>
+      On a machine with the repository, <code>deploy/grove.env</code> and the
+      four secrets as they were, Litestream writes the database back from the
+      bucket and grove starts on it. Same domain: a passkey is bound to it.
+    </p>
+  </div>
+  <pre class="code rise"><code>{restore}</code></pre>
+  <div class="prose rise">
+    <p>
+      The passkeys, the identities, the registered websites and the settings are
+      back. A test does exactly this at each change of grove, and checks the
+      restored database row for row.{" "}
+      <a href={GROVE_RESTORE}>The restore guide</a> has the details: an earlier
+      moment of the last week, a damaged volume, a restore from a backup file.
+    </p>
+
+    <h2 id="backup">A backup, besides the replica</h2>
+    <p>
+      <code>grove backup &lt;file&gt;</code> writes a consistent copy while the
+      server runs, and <code>grove restore &lt;file&gt;</code> puts one back
+      with grove and Litestream stopped. The commands, run on grove's volume,
+      are in <a href={GROVE_RESTORE}>the same guide</a>.
+    </p>
+
+    <h2 id="from-seedling">Coming from seedling</h2>
+    <p>
+      A seedling moves to grove with its data, its master key and its domain:
+      <code>seedling backup &lt;file&gt;</code> on the old machine, the file
+      copied to the new one, and <code>grove restore &lt;file&gt;</code> into
+      grove's volume before its first start. Nothing changes for the people or
+      for the websites. The steps are in{" "}
+      <a href={GROVE_RESTORE}>the restore guide</a>; the source is{" "}
+      <a href={GROVE}>the repository</a>.
+    </p>
+  </div>
+
+  <div class="next rise">
+    <a class="btn btn-ghost" href="/developers/servers/operate/">
+      Operate it
+    </a>
+    <a class="btn btn-ghost" href="/developers/servers/">
+      The other editions
+    </a>
+  </div>
+</Developers>

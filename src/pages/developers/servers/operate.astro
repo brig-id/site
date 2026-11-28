@@ -1,0 +1,225 @@
+---
+import Developers from "~/layouts/Developers.astro";
+import { OPERATIONS } from "~/data/developers";
+
+const where = `sudo seedling admin link                                         # seedling, on the machine
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env exec grove /grove admin link      # grove
+docker compose -f deploy/compose.yaml --env-file deploy/forest.env exec forest-1 /forest admin link # forest, any node
+kubectl -n brigid exec deploy/forest -- /forest admin link       # forest, on Kubernetes`;
+
+const limits = [
+  ["identities_per_account", "20", "200"],
+  ["passkeys_per_account", "10", "50"],
+  ["sign_ups_per_ip_per_day", "5", "1000"],
+];
+
+const commands = [
+  [
+    "signup [open | invitation | closed]",
+    "Who may create an account. By invitation until changed.",
+  ],
+  [
+    "admin link",
+    "A link that makes an administrator: the first one, or again after every administrator lost their passkeys.",
+  ],
+  [
+    "client policy [open | listed | registered]",
+    "Which websites that describe themselves are accepted. open by default.",
+  ],
+  [
+    "client accept | refuse | unlist <url>",
+    "The two lists, by the address of a website's document.",
+  ],
+  [
+    "client limit --allow <attribute> … | --all | --none",
+    "What such websites may ask for, at most.",
+  ],
+  [
+    "client add --name … --redirect-uri … [--public]",
+    "Register a website of your own, or one under development on your machine (http on localhost).",
+  ],
+  [
+    "client list | attributes | remove",
+    "The applications: registered, and those that describe themselves.",
+  ],
+  [
+    "rotate-key --old … --new …",
+    "Re-encrypt everything under a new master key.",
+  ],
+  [
+    "rotate-oidc-key",
+    "A new key to sign ID tokens; the old one keeps verifying for a while.",
+  ],
+  [
+    "limits | limits set <name> <value>",
+    "The limits per account and per address.",
+  ],
+  [
+    "backup <file> | restore <file>",
+    "A consistent copy of the database while the server runs, and its way back (seedling, grove: a SQLite file).",
+  ],
+  ["--version", "What runs. The About page of the server says it too."],
+];
+
+const settings = [
+  [
+    "BRIGID_SERVER__DOMAIN",
+    "The domain of the server. It cannot change later: passkeys are bound to it.",
+  ],
+  ["BRIGID_SERVER__PUBLIC_URL", "Its address as people reach it, https."],
+  [
+    "BRIGID_DATABASE__PATH",
+    "The SQLite database (seedling, grove). forest reads the address of its PostgreSQL database from a file: BRIGID_DATABASE__URL_FILE.",
+  ],
+  [
+    "BRIGID_MASTER_KEY_FILE",
+    "The file holding the master key (a Docker secret, a systemd credential).",
+  ],
+  [
+    "BRIGID_SECURITY__TRUST_FORWARDED_FOR",
+    "true only behind a reverse proxy that replaces X-Forwarded-For.",
+  ],
+  ["BRIGID_SERVER__METRICS_PORT", "Prometheus metrics, on an internal port."],
+];
+---
+
+<Developers
+  title="Operate a server · Developers"
+  description="What is the same for every edition of a brig·id server: the operator's commands, the first administrator, who may sign up, which websites are accepted, the settings, what to watch."
+  lead="Operate it,"
+  accent="the same on every edition."
+  intro="Once a server runs, what you do with it does not depend on the edition: the same commands, the same administration pages, the same settings. Only the way to type a command differs."
+>
+  <div class="prose rise">
+    <h2 id="commands">Where a command is typed</h2>
+    <p>
+      The server's executable is also its command line. It works on the
+      database, with the server running or not, and needs the master key like
+      the server does. Here with <code>admin link</code>:
+    </p>
+  </div>
+  <pre class="code rise"><code>{where}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="administrator">The first administrator</h2>
+    <p>
+      A new server has no account. At its first start it prints a link that
+      creates the first one, which administers the server. The link works once,
+      for an hour; <code>admin link</code> makes a new one, and makes an
+      administrator again if every administrator lost their passkeys.
+    </p>
+    <p>
+      An administrator does most of what follows from the interface too (
+      <strong>Administration</strong>): accounts, applications, which websites
+      are accepted, sign-up and invitations, limits, and a log of every change.
+      An administrator sees that accounts exist, never what they hold.
+    </p>
+
+    <h2 id="all-commands">The commands</h2>
+  </div>
+  <table class="ref rise">
+    <tbody>
+      {commands.map(([command, text]) => (
+        <tr>
+          <th scope="row">
+            <code>{command}</code>
+          </th>
+          <td>{text}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <div class="prose rise">
+    <h2 id="limits">Limits</h2>
+    <p>
+      <code>limits</code> prints them,{" "}
+      <code>limits set &lt;name&gt; &lt;value&gt;</code>
+      changes one; the administration has the same page. A request past a limit
+      is refused with a reason the interface shows.
+    </p>
+  </div>
+  <table class="ref rise">
+    <thead>
+      <tr>
+        <th scope="col">Limit</th>
+        <th scope="col">Default</th>
+        <th scope="col">At most</th>
+      </tr>
+    </thead>
+    <tbody>
+      {limits.map(([name, initial, most]) => (
+        <tr>
+          <th scope="row">
+            <code>{name}</code>
+          </th>
+          <td>{initial}</td>
+          <td>{most}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <div class="prose rise">
+    <h2 id="settings">Settings</h2>
+    <p>
+      Every setting is an environment variable, <code>BRIGID_</code> then the
+      section and the name; seedling also reads them from its configuration
+      file. The ones that matter most:
+    </p>
+  </div>
+  <table class="ref rise">
+    <tbody>
+      {settings.map(([name, text]) => (
+        <tr>
+          <th scope="row">
+            <code>{name}</code>
+          </th>
+          <td>{text}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <div class="prose rise">
+    <h2 id="watch">Keep it running</h2>
+    <ul>
+      <li>
+        <strong>The master key is the one thing to keep offline.</strong>{" "}
+        Without it the database, and any copy of it, cannot be read; nobody can
+        give it back.
+      </li>
+      <li>
+        <code>GET /health</code> answers 200 while the server works,{" "}
+        <code>GET /ready</code> while it can serve (the database answers, the
+        schema is the one it knows). Metrics are on their own port, never
+        published: requests and their latency, per route.
+      </li>
+      <li>
+        <strong>What must stand in front</strong>, when something does: it holds
+        the certificate, forwards everything on one name, and <em>replaces</em>{" "}
+        <code>X-Forwarded-For</code> with the client's address. The server
+        limits how fast each client may try, by that address.
+      </li>
+      <li>
+        Updating is yours to do, and differs by edition:{" "}
+        <a href="/developers/servers/seedling/#update">seedling</a>,{" "}
+        <a href="/developers/servers/grove/#update">grove</a>,{" "}
+        <a href="/developers/servers/forest/#update">forest</a>.
+      </li>
+    </ul>
+    <p>
+      Backups, limits and several nodes on one database are described command by
+      command in <a href={OPERATIONS}>the engine's operations guide</a>.
+    </p>
+  </div>
+
+  <div class="next rise">
+    <a class="btn btn-ghost" href="/developers/servers/">
+      Choose an edition
+    </a>
+    <a class="btn btn-ghost" href="/developers/trust/">
+      Security and trust
+    </a>
+  </div>
+</Developers>

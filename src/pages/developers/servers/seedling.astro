@@ -1,0 +1,230 @@
+---
+import Developers from "~/layouts/Developers.astro";
+import { INSTALL, RELEASES } from "~/data/developers";
+
+const download = `URL=https://github.com/brig-id/server-seedling/releases/latest/download
+FILE=seedling-linux-$(uname -m)
+curl -fsSLO "$URL/$FILE" && curl -fsSL "$URL/SHA256SUMS" | grep " $FILE\\$" | sha256sum --check
+sudo install -m 755 "$FILE" /usr/local/bin/seedling
+seedling --version`;
+
+const initAlone = `sudo seedling init --domain id.example.org --systemd --acme --acme-contact you@example.org`;
+
+const initProxy = `sudo seedling init --domain id.example.org --systemd`;
+
+const start = `sudo systemd-sysusers
+sudo systemctl daemon-reload
+sudo systemctl enable --now seedling
+sudo journalctl -u seedling -n 20 --no-pager     # what it said, and the setup link`;
+
+const caddy = `id.example.org {
+	reverse_proxy 127.0.0.1:8080
+}`;
+
+const check = `curl -fsS https://id.example.org/health`;
+
+const update = `URL=https://github.com/brig-id/server-seedling/releases/latest/download
+FILE=seedling-linux-$(uname -m)
+curl -fsSLO "$URL/$FILE" && curl -fsSL "$URL/SHA256SUMS" | grep " $FILE\\$" | sha256sum --check
+sudo install -m 755 "$FILE" /usr/local/bin/seedling
+sudo systemctl restart seedling
+seedling --version                                   # the version that runs now`;
+
+const backup = `sudo seedling backup /somewhere/brigid-$(date +%F).db    # the server keeps running`;
+
+const restore = `sudo systemctl stop seedling
+sudo seedling restore /somewhere/brigid-2026-11-28.db    # the database it replaces is kept beside it
+sudo systemctl start seedling`;
+
+const seal = `sudo seedling seal-key            # seals /etc/brigid/master.key, switches the service
+sudo systemctl daemon-reload && sudo systemctl restart seedling
+sudo shred -u /etc/brigid/master.key   # once it runs, and a copy of the key is kept offline`;
+
+const files = [
+  [
+    "/etc/brigid/seedling.toml",
+    "The configuration: the domain, where the server listens.",
+  ],
+  ["/etc/brigid/master.key", "The master key, readable by root only."],
+  [
+    "/etc/systemd/system/seedling.service",
+    "The service. It runs as the user brigid, never as root.",
+  ],
+  [
+    "/var/lib/brigid/brigid.db",
+    "The database: everything, encrypted under the master key.",
+  ],
+];
+---
+
+<Developers
+  title="seedling · Run a server · Developers"
+  description="Install, update and back up seedling, the smallest brig·id server: one static file on one Linux machine, with or without a reverse proxy."
+  lead="seedling,"
+  accent="one file on one machine."
+  intro="The smallest edition, for yourself, a family or a first try. A static executable for any Linux, x86_64 or aarch64, with the interface inside: it links nothing and needs nothing installed beside it. About half an hour from a bare machine to a first sign-in."
+>
+  <div class="prose rise">
+    <h2 id="needs">What you need</h2>
+    <ul>
+      <li>A Linux machine with systemd.</li>
+      <li>
+        A domain name whose DNS record points to it. It cannot change later.
+      </li>
+      <li>
+        For the certificate, one of: nothing (the server obtains it from Let's
+        Encrypt, if port 443 is free and reachable); a reverse proxy you already
+        run; or files of your own.
+      </li>
+    </ul>
+
+    <h2 id="install">Install</h2>
+    <h3>1. Download and check</h3>
+    <p>
+      The latest release for the machine's architecture, checked against the
+      sums published with it:
+    </p>
+  </div>
+  <pre class="code rise"><code>{download}</code></pre>
+
+  <div class="prose rise">
+    <h3>2. Prepare the machine</h3>
+    <p>
+      <code>seedling init</code> writes the configuration, makes the master key
+      and installs the systemd service. It never overwrites. Alone on the
+      machine, with a certificate it obtains and renews itself:
+    </p>
+  </div>
+  <pre class="code rise"><code>{initAlone}</code></pre>
+  <div class="prose rise">
+    <p>
+      Or behind a reverse proxy that holds the certificate; the server then
+      listens on this machine only, on port 8080 (<code>--port</code> for
+      another):
+    </p>
+  </div>
+  <pre class="code rise"><code>{initProxy}</code></pre>
+  <table class="ref rise">
+    <tbody>
+      {files.map(([path, text]) => (
+        <tr>
+          <th scope="row">
+            <code>{path}</code>
+          </th>
+          <td>{text}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <div class="prose rise">
+    <p>
+      <strong>Keep a copy of the master key somewhere else, offline.</strong>
+      Without it the database cannot be read, by anyone.
+    </p>
+
+    <h3>3. Start it</h3>
+  </div>
+  <pre class="code rise"><code>{start}</code></pre>
+
+  <div class="prose rise">
+    <h3>4. The proxy, if there is one</h3>
+    <p>
+      It forwards everything on one name, keeps the <code>Host</code> the
+      browser sent, and <em>replaces</em> <code>X-Forwarded-For</code> with the
+      client's address. With Caddy, which also obtains the certificate:
+    </p>
+  </div>
+  <pre class="code rise"><code>{caddy}</code></pre>
+  <div class="prose rise">
+    <p>Whichever way you chose, the server now answers:</p>
+  </div>
+  <pre class="code rise"><code>{check}</code></pre>
+
+  <div class="prose rise">
+    <h3>5. The first administrator</h3>
+    <p>
+      The log of step 3 shows a link,
+      <code>https://id.example.org/setup/#link=…</code>: open it within the hour
+      and create the account with your passkey.
+      <code>sudo seedling admin link</code> prints a new one. From then on
+      everything else is in{" "}
+      <a href="/developers/servers/operate/">Operate it</a>: who may sign up,
+      which websites are accepted.
+    </p>
+    <p>
+      <a href={INSTALL}>The full install guide</a> has every case: nginx,
+      certificate files of your own, the key on another disk.
+    </p>
+
+    <h2 id="update">Update</h2>
+    <p>
+      The same download, then a restart. Nothing else changes: the
+      configuration, the master key and the accounts stay, and the server brings
+      the database up to date when it starts. You can go from any release since
+      0.4 straight to the latest.
+    </p>
+  </div>
+  <pre class="code rise"><code>{update}</code></pre>
+  <div class="prose rise">
+    <ul>
+      <li>
+        <strong>Which version do I run?</strong> <code>seedling --version</code>
+        on the machine, or the About page of your server.
+      </li>
+      <li>
+        <strong>Is there a newer one?</strong>{" "}
+        <a href={RELEASES}>The releases</a> list each version and what it
+        changes. Nothing updates a seedling for you.
+      </li>
+      <li>
+        <strong>Before a large jump</strong>, make a backup: next section.
+      </li>
+    </ul>
+
+    <h2 id="backup">Back up, and restore</h2>
+    <p>
+      A backup is one file, consistent while the server runs, encrypted under
+      the same master key. Keep the key with it, apart.
+    </p>
+  </div>
+  <pre class="code rise"><code>{backup}</code></pre>
+  <div class="prose rise">
+    <p>
+      To put one back, on the same machine or a new one with the same domain and
+      the same master key:
+    </p>
+  </div>
+  <pre class="code rise"><code>{restore}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="key">Seal the master key with the machine</h2>
+    <p>
+      By default the key is a file root alone can read: it protects a copy of
+      the database or a backup, not the disk taken away. On a machine with a TPM
+      (<code>systemd-analyze has-tpm2</code> says yes), the key can be sealed: a
+      copy of the disk is then useless without this machine. At the installation
+      with <code>seedling init … --seal</code>, or afterwards:
+    </p>
+  </div>
+  <pre class="code rise"><code>{seal}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="grow">When a seedling is no longer enough</h2>
+    <p>
+      A seedling becomes a{" "}
+      <a href="/developers/servers/grove/#from-seedling">grove</a>
+      or a <a href="/developers/servers/forest/#import">forest</a> with a
+      backup: same domain, same master key, and nothing changes for the people
+      or the websites.
+    </p>
+  </div>
+
+  <div class="next rise">
+    <a class="btn btn-ghost" href="/developers/servers/operate/">
+      Operate it
+    </a>
+    <a class="btn btn-ghost" href="/developers/servers/">
+      The other editions
+    </a>
+  </div>
+</Developers>

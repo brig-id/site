@@ -1,0 +1,174 @@
+---
+import Developers from "~/layouts/Developers.astro";
+import { FOREST, FOREST_INSTALL, FOREST_RELEASES } from "~/data/developers";
+
+const database = `CREATE ROLE forest_owner LOGIN PASSWORD '…';
+CREATE ROLE forest_node  LOGIN PASSWORD '…';
+CREATE DATABASE forest OWNER forest_owner;`;
+
+const compose = `git clone https://github.com/brig-id/server-forest && cd server-forest
+cp deploy/forest.env.example deploy/forest.env   # the domain, the image
+deploy/prepare.sh                                # the secrets, once
+docker compose -f deploy/compose.yaml --env-file deploy/forest.env up -d
+docker compose -f deploy/compose.yaml --env-file deploy/forest.env logs init   # the setup link`;
+
+const secrets = `kubectl create namespace brigid
+kubectl -n brigid create secret generic forest-key \\
+  --from-literal=master_key="$(openssl rand -hex 32)"      # keep a copy offline
+kubectl -n brigid create secret generic forest-database \\
+  --from-literal=database_url_owner='postgres://forest_owner:…@db.internal:5432/forest' \\
+  --from-literal=database_url_node='postgres://forest_node:…@db.internal:5432/forest'`;
+
+const helm = `helm install forest \\
+  https://github.com/brig-id/server-forest/releases/latest/download/forest-chart.tgz \\
+  --namespace brigid \\
+  --set domain=id.example.com \\
+  --set secrets.masterKey.name=forest-key \\
+  --set secrets.databaseUrlNode.name=forest-database \\
+  --set secrets.databaseUrlOwner.name=forest-database \\
+  --wait
+kubectl -n brigid exec deploy/forest -- /forest admin link     # the first account`;
+
+const updateHelm = `helm upgrade forest \\
+  https://github.com/brig-id/server-forest/releases/latest/download/forest-chart.tgz \\
+  --namespace brigid --reuse-values --wait`;
+
+const updateCompose = `compose="docker compose -f deploy/compose.yaml --env-file deploy/forest.env"
+$compose pull
+$compose run --rm --no-deps init          # the schema of the new version
+$compose up -d --no-deps forest-1         # wait for it to be healthy
+$compose up -d --no-deps forest-2`;
+
+const importFrom = `grove backup /somewhere/backup.db      # on the server you leave (or: seedling backup …)
+forest init                            # on the new one, then:
+forest import /somewhere/backup.db`;
+---
+
+<Developers
+  title="forest · Run a server · Developers"
+  description="Install and update forest, the brig·id server for a company: several identical nodes on one PostgreSQL database, with a compose file or a Helm chart for Kubernetes, updated without interruption."
+  lead="forest,"
+  accent="several nodes, no interruption."
+  intro="The edition for a company, inside what it already runs. Several identical nodes on one PostgreSQL database: any node answers any request, one can stop in the middle of a sign-in without that sign-in being lost, and an update replaces them one by one. forest brings no database, no certificate and no secret manager: it uses yours."
+>
+  <div class="prose rise">
+    <h2 id="needs">What you provide</h2>
+    <ul>
+      <li>
+        <strong>A PostgreSQL database</strong>, reached over TLS, with two
+        roles: one that owns the schema, for the initialisation, and one for the
+        nodes, which reads and writes rows and cannot change the schema.
+      </li>
+      <li>
+        <strong>A master key</strong>, as a file mounted in every node. Keep a
+        copy offline.
+      </li>
+      <li>
+        <strong>Something in front</strong>: a load balancer or an ingress that
+        holds the certificate, sends requests to the nodes that are ready, and
+        <em>replaces</em> <code>X-Forwarded-For</code>.
+      </li>
+      <li>Clocks within a few seconds of each other.</li>
+    </ul>
+  </div>
+  <pre class="code rise"><code>{database}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="how">How it starts</h2>
+    <p>
+      Nodes create nothing. One command, <code>forest init</code>, creates or
+      brings up to date the schema, the keys and the rights of the nodes' role,
+      and prints the setup link of the first administrator. It runs before the
+      nodes, at each installation and each update; run twice, it changes
+      nothing.
+    </p>
+
+    <h2 id="try">Try it on one machine</h2>
+    <p>
+      The compose file runs forest whole: a PostgreSQL database, the
+      initialisation, two nodes, and a proxy that holds the certificate. It is
+      how to see it in an afternoon. One machine is still one machine.
+    </p>
+  </div>
+  <pre class="code rise"><code>{compose}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="kubernetes">Install on Kubernetes</h2>
+    <p>
+      Each release carries a Helm chart, the package that installs forest on a
+      cluster: the initialisation as a job, then two nodes at least, on
+      different machines when there are several. It creates no database and no
+      secret. Three secrets first, however your cluster makes them:
+    </p>
+  </div>
+  <pre class="code rise"><code>{secrets}</code></pre>
+  <div class="prose rise">
+    <p>Then the chart:</p>
+  </div>
+  <pre class="code rise"><code>{helm}</code></pre>
+  <div class="prose rise">
+    <p>
+      The chart can also create the Ingress, a network policy that lets nodes
+      reach the database and nothing else, and what a metrics collector reads.{" "}
+      <a href={`${FOREST_INSTALL}#on-kubernetes`}>Its settings</a>.
+    </p>
+
+    <h2 id="update">Update, without interruption</h2>
+    <p>
+      The initialisation of the new version, then the nodes one by one, a new
+      one ready before an old one stops. For a moment two versions answer on one
+      database; a release that cannot allow it says so in its notes. On
+      Kubernetes, one command does both:
+    </p>
+  </div>
+  <pre class="code rise"><code>{updateHelm}</code></pre>
+  <div class="prose rise">
+    <p>With the compose file:</p>
+  </div>
+  <pre class="code rise"><code>{updateCompose}</code></pre>
+  <div class="prose rise">
+    <p>
+      <a href={FOREST_RELEASES}>The releases</a> say what each version changes.
+    </p>
+
+    <h2 id="import">Coming from seedling or grove</h2>
+    <p>
+      A seedling or a grove becomes a forest by a backup and an import, under
+      the same domain and the same master key. Passkeys, sessions, the
+      identifiers websites hold and the tokens already issued stay valid.
+    </p>
+  </div>
+  <pre class="code rise"><code>{importFrom}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="watch">What to watch, and what is not there yet</h2>
+    <ul>
+      <li>
+        <code>GET /ready</code> of each node, and why it refuses when it does;
+        the database: connections, replication lag if you keep a standby.
+      </li>
+      <li>
+        Back the database up with PostgreSQL's own tools, and the master key
+        apart from it.
+      </li>
+      <li>
+        Not built yet: a test of the edition under load, and a rotation of the
+        master key without a maintenance window.
+      </li>
+    </ul>
+    <p>
+      <a href={FOREST_INSTALL}>The install guide</a> has the rest: the
+      database's certificate, what fails and what happens, the keys.{" "}
+      <a href={FOREST}>The repository</a>.
+    </p>
+  </div>
+
+  <div class="next rise">
+    <a class="btn btn-ghost" href="/developers/servers/operate/">
+      Operate it
+    </a>
+    <a class="btn btn-ghost" href="/developers/servers/">
+      The other editions
+    </a>
+  </div>
+</Developers>

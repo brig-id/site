@@ -1,0 +1,135 @@
+---
+import Developers from "~/layouts/Developers.astro";
+import Icon from "~/components/Icon.astro";
+
+const editions = [
+  {
+    id: "seedling",
+    href: "/developers/servers/seedling/",
+    icon: "plant-duotone",
+    line: "One file on one machine.",
+    who: "Yourself, a family, a first try.",
+    needs:
+      "A Linux machine with systemd. It can obtain its certificate itself.",
+    update: "The new file, a restart.",
+    lost: "What your own backups hold.",
+  },
+  {
+    id: "grove",
+    href: "/developers/servers/grove/",
+    icon: "tree-duotone",
+    line: "A container, its database copied elsewhere.",
+    who: "A community, an association, a public server.",
+    needs: "Docker with Compose, a reverse proxy, an S3-compatible bucket.",
+    update: "The new image, the compose file started again.",
+    lost: "At most the last minute: the replica restores the rest.",
+  },
+  {
+    id: "forest",
+    href: "/developers/servers/forest/",
+    icon: "tree-evergreen-duotone",
+    line: "Several nodes on one PostgreSQL database.",
+    who: "A company, inside what it already runs.",
+    needs:
+      "A PostgreSQL database, something in front that holds the certificate; Compose or Kubernetes.",
+    update: "Node by node, sign-in never stops.",
+    lost: "What your database's own backups hold.",
+  },
+];
+
+const rows = [
+  ["For", "who"],
+  ["It needs", "needs"],
+  ["An update is", "update"],
+  ["If the machine is lost", "lost"],
+] as const;
+---
+
+<Developers
+  title="Run a server · Developers"
+  description="Run a brig·id server: which edition, what every one of them needs, and a page per edition to install it, update it and get it back: seedling, grove, forest."
+  lead="Run a server,"
+  accent="yours."
+  intro="Three editions, the same engine and the same interface: what an account or an identity is does not depend on the one you run. They differ by who runs them and by what an outage costs. Choose one; each has its page, from the installation to the day the machine is lost."
+>
+  <ul class="tracks rise">
+    {editions.map((edition) => (
+      <li>
+        <a class="card track" href={edition.href}>
+          <Icon name={edition.icon} />
+          <span class="track-title">{edition.id}</span>
+          <span class="track-text">{edition.line}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div class="prose rise">
+    <h2 id="which">Which one</h2>
+  </div>
+  <div class="table-scroll rise">
+    <table class="ref ref-compare">
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          {editions.map((edition) => (
+            <th scope="col">
+              <a href={edition.href}>{edition.id}</a>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, key]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {editions.map((edition) => (
+              <td>{edition[key]}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prose rise">
+    <p>
+      A server can grow: a seedling becomes a grove, and either becomes a
+      forest, with its accounts, its master key and its domain. Nothing changes
+      for the people or for the websites they sign in to.
+    </p>
+
+    <h2 id="needs">What every edition needs</h2>
+    <ul>
+      <li>
+        <strong>A domain name</strong>, such as <code>id.example.org</code>. It
+        cannot change later: passkeys are bound to it.
+      </li>
+      <li>
+        <strong>A certificate for that name.</strong> seedling can obtain and
+        renew it itself; otherwise what stands in front of the server holds it.
+      </li>
+      <li>
+        <strong>A master key</strong>: 32 random bytes that encrypt everything
+        the database holds. The installation makes it. Keep a copy offline:
+        without it the database cannot be read, by anyone, you included.
+      </li>
+    </ul>
+
+    <h2 id="after">Once it runs</h2>
+    <p>
+      The first administrator, who may sign up, which websites are accepted, the
+      commands and the settings are the same for the three editions:{" "}
+      <a href="/developers/servers/operate/">Operate it</a>.
+    </p>
+  </div>
+
+  <div class="next rise">
+    <a class="btn btn-ghost" href="/editions/">
+      The editions, compared for everyone
+    </a>
+    <a class="btn btn-ghost" href="/developers/servers/operate/">
+      Operate a server
+    </a>
+  </div>
+</Developers>

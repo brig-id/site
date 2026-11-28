@@ -1,0 +1,143 @@
+---
+import Developers from "~/layouts/Developers.astro";
+import { MODEL, SECURITY_MODEL } from "~/data/developers";
+
+const things = [
+  {
+    title: "An account",
+    text: "Private, and only a way in: one or several passkeys and a recovery code. It has no name, no e-mail address and no profile; its username is generated and hidden. No application ever sees it.",
+  },
+  {
+    title: "Identities",
+    text: "What a person shows: as many as they want (Personal, Work, a pseudonym), each with a name and an icon of their own and, if they wish, a username, a first name, an e-mail address. Identities are sealed from one another.",
+  },
+  {
+    title: "An identifier per application",
+    text: "When an identity meets an application, the server makes an identifier for the two of them. The same identity gets another one elsewhere; another identity gets another one here.",
+  },
+];
+
+const token = `{
+  "iss": "https://id.example.org",                 the person's server
+  "sub": "3f6c…",                                  this identity, for your application only
+  "aud": "https://shop.example/oauth-client-metadata.json",
+  "preferred_username": "ada_l",                   only what the person accepted to share
+  "email": "ada@work.example",
+  "email_verified": false
+}`;
+
+const steps = [
+  "Your application sends the person to their server, with what it asks for.",
+  "The person uses their passkey there. Your application never sees it.",
+  "They choose which of their identities your application meets. None is chosen for them.",
+  "They see what that identity would give: what you need, always sent; what you would like, which they can keep. Nothing else leaves.",
+  "They come back with a code; your application exchanges it for an ID token.",
+];
+---
+
+<Developers
+  title="How it works · Developers"
+  description="The model of brig·id for a developer: a private account, several identities, one identifier per identity and per application, and what a server knows."
+  lead="How it works,"
+  accent="before any code."
+  intro="brig·id is OpenID Connect with one idea added: a person has one private account and several identities, and an application only ever meets an identity. Everything an integrator or an operator needs follows from that."
+>
+  <div class="facts rise">
+    {things.map((thing) => (
+      <div class="card fact">
+        <h2>{thing.title}</h2>
+        <p>{thing.text}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="prose rise">
+    <h2 id="receives">What an application receives</h2>
+    <p>
+      An ID token, signed by the person's server. By itself it describes nobody:
+      an identifier, and the attributes the person accepted to share with you,
+      each with the value they saw.
+    </p>
+  </div>
+  <pre class="code rise"><code>{token}</code></pre>
+  <div class="prose rise">
+    <ul>
+      <li>
+        <strong>Know a person by the server and the identifier together</strong>
+        (<code>iss</code> and <code>sub</code>), never by the identifier alone
+        and never by an e-mail address: any server can issue any address.
+      </li>
+      <li>
+        <strong>You cannot link two identities</strong> of one person, and two
+        applications cannot compare their identifiers: that is the point, not a
+        limit to work around.
+      </li>
+      <li>
+        <strong>An attribute you did not get</strong> was kept, or the identity
+        has none: you cannot tell which, on purpose.
+      </li>
+      <li>
+        What you may ask for, and whether you need it or would only like it, is
+        in the document that describes your application:{" "}
+        <a href="/developers/websites/">Sign in on a website</a>.
+      </li>
+    </ul>
+
+    <h2 id="sign-in">The path of a sign-in</h2>
+    <ol>
+      {steps.map((step) => (
+        <li>{step}</li>
+      ))}
+    </ol>
+    <p>
+      The next time, the server remembers what the person kept back from you,
+      and shows the rest again before it goes. They can withdraw what they
+      shared from their identity's page; that stops future sharing, not what you
+      already hold.
+    </p>
+
+    <h2 id="servers">No centre: any server</h2>
+    <p>
+      brig·id is not one service. A server belongs to whoever runs it: a person,
+      an association, a company. The person types the domain of theirs; your
+      application reads its discovery document and goes on from there. An
+      application that publishes a document describing itself is accepted by
+      every server that allows it, with no registration and no secret handed
+      over. One that is registered on a single server works with that server
+      only.
+    </p>
+
+    <h2 id="server-knows">What a server knows</h2>
+    <ul>
+      <li>
+        It stores the accounts, their identities and where each identity was
+        used, encrypted under its master key: a copy of the database alone
+        reveals nothing.
+      </li>
+      <li>
+        <strong>Whoever runs the server holds that key</strong>, and so can read
+        what it stores: choose a server as you would choose where your mail
+        lives, or run your own. The administration pages show that accounts
+        exist, never what they hold.
+      </li>
+      <li>
+        It never holds a passkey's private part: that stays on the person's
+        device or in their password manager.
+      </li>
+    </ul>
+    <p>
+      The whole model, with what is built and what is only decided, is in the
+      specification: <a href={MODEL}>the model</a> and{" "}
+      <a href={SECURITY_MODEL}>the security model</a>.
+    </p>
+  </div>
+
+  <div class="next rise">
+    <a class="btn btn-ghost" href="/developers/websites/">
+      Add sign-in to a website
+    </a>
+    <a class="btn btn-ghost" href="/developers/servers/">
+      Run a server
+    </a>
+  </div>
+</Developers>
