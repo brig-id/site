@@ -12,3 +12,7 @@ pnpm install
 pnpm dev        # http://localhost:4321
 pnpm build && pnpm preview   # the built site, through the Worker
 ```
+
+## Licence
+
+[AGPL-3.0-or-later](LICENSE), like the servers and the web interface.
