@@ -36,7 +36,7 @@ export const DEV_PAGES: DevPage[] = [
     href: "/developers/servers/",
     title: "Run a server",
     summary:
-      "seedling on one machine, grove in a container: install, settings, operator commands.",
+      "Install and update seedling, grove or forest; settings, operator commands.",
     icon: "hard-drives-duotone",
   },
   {
@@ -59,7 +59,10 @@ export const DEMO = "https://demo.brig.id";
 export const DEMO_SOURCE = "https://github.com/brig-id/demo";
 export const INSTALL =
   "https://github.com/brig-id/server-seedling/blob/main/docs/install.md";
+export const RELEASES = "https://github.com/brig-id/server-seedling/releases";
 export const GROVE = "https://github.com/brig-id/server-grove";
+export const FOREST_INSTALL =
+  "https://github.com/brig-id/server-forest/blob/main/docs/install.md";
 export const PROTOCOL = `${SPEC}/blob/main/protocol.md`;
 export const SECURITY_MODEL = `${SPEC}/blob/main/security-model.md`;
 export const SECURITY_POLICY =
