@@ -1,6 +1,6 @@
 ---
 import Developers from "~/layouts/Developers.astro";
-import { GROVE, INSTALL } from "~/data/developers";
+import { FOREST_INSTALL, GROVE, INSTALL, RELEASES } from "~/data/developers";
 
 const seedlingInstall = `URL=https://github.com/brig-id/server-seedling/releases/latest/download
 FILE=seedling-linux-$(uname -m)
@@ -10,10 +10,25 @@ sudo seedling init --domain id.example.org --systemd   # configuration, key, ser
 sudo systemd-sysusers && sudo systemctl daemon-reload
 sudo systemctl enable --now seedling`;
 
+// The same download as the installation, then a restart: nothing else.
+const seedlingUpdate = `URL=https://github.com/brig-id/server-seedling/releases/latest/download
+FILE=seedling-linux-$(uname -m)
+curl -fsSLO "$URL/$FILE" && curl -fsSL "$URL/SHA256SUMS" | grep " $FILE\\$" | sha256sum --check
+sudo install -m 755 "$FILE" /usr/local/bin/seedling
+sudo systemctl restart seedling
+seedling --version                                   # the version that runs now`;
+
+const seedlingBackup = `sudo sqlite3 /var/lib/brigid/brigid.db ".backup /somewhere/brigid-$(date +%F).db"`;
+
 const groveInstall = `git clone https://github.com/brig-id/server-grove && cd server-grove
 cp deploy/grove.env.example deploy/grove.env    # domain, image, bucket of the replica
 # the four secrets: see the top of deploy/compose.yaml
 docker compose -f deploy/compose.yaml --env-file deploy/grove.env up -d`;
+
+// A release of grove is an image: name the new one, start again.
+const groveUpdate = `# in deploy/grove.env:  GROVE_IMAGE=ghcr.io/brig-id/grove:vX.Y.Z   (the new release)
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env up -d
+docker compose -f deploy/compose.yaml --env-file deploy/grove.env exec grove /grove --version`;
 
 const commands = [
   [
@@ -76,16 +91,21 @@ const settings = [
 
 <Developers
   title="Run a server · Developers"
-  description="Run a brig·id server: seedling on one machine, grove in a container with its database replicated. Installation, settings, operator commands."
+  description="Install and update a brig·id server: seedling on one machine, grove in a container with its database replicated, forest on several nodes. Installation, updates, settings, operator commands."
   lead="Run a server,"
   accent="yours."
-  intro="Two editions run today, on the same engine: seedling, one file on one machine, for you and yours; grove, a container with its database copied elsewhere as it changes, for a community. What an account or an identity is does not depend on the edition."
+  intro="Three editions, the same engine: seedling, one file on one machine, for you and yours; grove, a container with its database copied elsewhere as it changes, for a community; forest, several nodes on one database, for a company. Below: how to install each, and how to update it. What an account or an identity is does not depend on the edition."
 >
   <div class="prose rise">
-    <h2>seedling: one file</h2>
+    <h2 id="seedling">seedling: one file</h2>
     <p>
       A static binary for any Linux, x86_64 or aarch64, with the interface
       inside. It links nothing and needs nothing installed beside it.
+    </p>
+
+    <h3 id="install-seedling">Install</h3>
+    <p>
+      On the machine, with a domain name that points to it.
       <code>seedling init</code> writes the configuration, makes the master key
       and installs the systemd service.
     </p>
@@ -95,10 +115,39 @@ const settings = [
     <p>
       <a href={INSTALL}>The install guide</a> takes it step by step, from the
       download to a first sign-in: the certificate, the first administrator,
-      connecting a website, updating, backing up.
+      connecting a website, backing up.
     </p>
 
-    <h2>grove: a container, replicated</h2>
+    <h3 id="update-seedling">Update</h3>
+    <p>
+      The same download, then a restart. Nothing else changes: the
+      configuration, the master key and the accounts stay, and the database is
+      brought up to date by the server when it starts. You can go from any
+      release since 0.4 straight to the latest.
+    </p>
+  </div>
+  <pre class="code rise"><code>{seedlingUpdate}</code></pre>
+  <div class="prose rise">
+    <ul>
+      <li>
+        <strong>Which version do I run?</strong> <code>seedling --version</code>
+        on the machine, or the About page of your server.
+      </li>
+      <li>
+        <strong>Is there a newer one?</strong>{" "}
+        <a href={RELEASES}>The releases</a> list each version and what it
+        changes. Nothing updates a seedling for you.
+      </li>
+      <li>
+        <strong>Before a large jump</strong>, copy the database, with the server
+        running:
+      </li>
+    </ul>
+  </div>
+  <pre class="code rise"><code>{seedlingBackup}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="grove">grove: a container, replicated</h2>
     <p>
       The same server as an image (<code>ghcr.io/brig-id/grove</code>), with a
       compose file that runs it beside Litestream: every change of the database
@@ -107,12 +156,35 @@ const settings = [
       history. A reverse proxy in front holds the certificate. grove is
       configured by its environment alone.
     </p>
+
+    <h3 id="install-grove">Install</h3>
   </div>
   <pre class="code rise"><code>{groveInstall}</code></pre>
   <div class="prose rise">
     <p>
       <a href={GROVE}>Its repository</a> holds the compose file and what each
       secret is. The project's own server, helm.brig.id, runs grove.
+    </p>
+
+    <h3 id="update-grove">Update</h3>
+    <p>
+      A release of grove is an image. Name the new one in
+      <code>deploy/grove.env</code> and start the compose file again: the
+      container is replaced, its database and its key stay, and the database is
+      brought up to date when the server starts.
+    </p>
+  </div>
+  <pre class="code rise"><code>{groveUpdate}</code></pre>
+
+  <div class="prose rise">
+    <h2 id="forest">forest: several nodes</h2>
+    <p>
+      Several identical nodes on one PostgreSQL database, behind what already
+      holds your certificate: an image, a compose file to try it on one machine,
+      and a Helm chart for a Kubernetes cluster.
+      <a href={FOREST_INSTALL}>Its install guide</a> says what to provide, how
+      it starts, and how an update replaces the nodes one by one without
+      stopping sign-in.
     </p>
 
     <h2>The operator's commands</h2>
@@ -177,8 +249,8 @@ const settings = [
         on their internal port.
       </li>
       <li>
-        A new release is a new file (seedling) or a new image (grove): the
-        database is upgraded in place at start.
+        Updating is yours to do: <a href="#update-seedling">seedling</a>,{" "}
+        <a href="#update-grove">grove</a>.
       </li>
     </ul>
   </div>
