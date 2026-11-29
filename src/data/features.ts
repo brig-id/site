@@ -329,8 +329,8 @@ export const FEATURES: Feature[] = [
     summary:
       "For a community or an association: the same server as seedling, on a machine of its own, with its data copied elsewhere as it changes.",
     detail:
-      "Its first release runs our own server. Next: the defaults of a server open to many people. Free software, like seedling.",
-    status: "progress",
+      "It runs our own server. A server open to many people sets how many identities and passkeys one account may have, and how many accounts one address may create in a day. Free software, like seedling.",
+    status: "available",
     icon: "tree-duotone",
     ref: { label: "Compare the editions", href: "/editions/" },
   },
@@ -341,7 +341,7 @@ export const FEATURES: Feature[] = [
     summary:
       "For a company: several servers that stand in for one another, inside the infrastructure it already runs.",
     detail:
-      "Its first release is out: several servers on one database, replaced one by one without sign-in stopping. Still to come: the packaging for a company's cluster, and a test under load. Free software too: what a company pays for is help, never the right to run it.",
+      "Its first releases are out: several servers on one database, replaced one by one without sign-in stopping, and a package that installs them on a company's Kubernetes cluster. Still to come: a test under load. Free software too: what a company pays for is help, never the right to run it.",
     status: "progress",
     icon: "tree-evergreen-duotone",
     ref: { label: "Compare the editions", href: "/editions/" },
