@@ -95,6 +95,10 @@ describes the three servers.
   is no commercial licence. Say no more than that: no plan names, no amounts.
 - **A public server run by the project**, free for people, is intended and
   carries `Planned`.
+- **How it is made** (`/open/#made`): the project says that most of its code
+  and documentation were written with a generative AI coding assistant under
+  its author's direction. Keep that paragraph true when the way of working
+  changes.
 
 Everything that does not exist carries a `Planned` tag. Only what is above is
 public: do not add other offers to this repository, which anyone can read.

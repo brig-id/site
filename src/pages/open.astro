@@ -145,6 +145,46 @@ const questions = [
     </div>
   </section>
 
+  <!-- How it is made -->
+  <section class="section" id="made">
+    <div class="shell-narrow">
+      <header class="section-head rise">
+        <p class="eyebrow">In the open, all of it</p>
+        <h2>
+          How it is <span class="accent">made.</span>
+        </h2>
+        <p class="lead">
+          Open also means saying who writes the code, with what, and who pays.
+        </p>
+      </header>
+      <div class="prose rise">
+        <p>
+          brig·id is designed and directed by one person, its author, who is not
+          paid for it. It has no investor and no customer to answer to.
+        </p>
+        <p>
+          <strong>
+            Most of its code, its tests and its documentation, this site
+            included, were written with a generative AI coding assistant
+          </strong>
+          (Claude, by Anthropic) working under the author's direction. What the
+          software does and how it protects people are the author's decisions,
+          written in a public specification. Every change is a pull request that
+          only the author merges, and most commits written with the assistant
+          say so in their message.
+        </p>
+        <p>
+          What checks the code does not depend on who typed it: tests, static
+          analysis, dependency audits and fuzzing run on every change, and the
+          cryptography is compared with the published test vectors of the
+          standards it follows. An independent security audit has not happened
+          yet.
+          <StatusTag status={feature("external-audit").status} />
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- Questions -->
   <section class="section">
     <div class="shell-narrow">
