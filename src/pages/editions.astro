@@ -36,10 +36,6 @@ import { RELEASE, feature } from "~/data/features";
             <h2>{edition.id}</h2>
             <p class="edition-line">{edition.line}</p>
             <p>{feature(edition.id).summary}</p>
-            <p class="edition-price">
-              <b>{edition.price}</b>
-              <span>{edition.priceNote}</span>
-            </p>
           </li>
         ))}
       </ol>
@@ -134,8 +130,7 @@ import { RELEASE, feature } from "~/data/features";
         <li>
           <strong>forest, for a company.</strong> Sign-in that must not stop:
           several servers that stand in for one another, inside what the company
-          already runs. Free software like the two others; what a company can
-          pay for is help.
+          already runs. Free software like the two others.
         </li>
       </ul>
       <p>
@@ -145,8 +140,8 @@ import { RELEASE, feature } from "~/data/features";
         </a>
       </p>
       <p>
-        <a class="link-arrow" href="/pricing/">
-          See the pricing
+        <a class="link-arrow" href="/open/">
+          Free and open: what that covers
           <Icon name="arrow-right" />
         </a>
       </p>
@@ -194,29 +189,9 @@ import { RELEASE, feature } from "~/data/features";
     font-weight: 540;
   }
 
-  .edition > p:not(.edition-line, .edition-price) {
+  .edition > p:not(.edition-line) {
     line-height: 1.55;
     color: var(--text-2);
-  }
-
-  .edition-price {
-    display: grid;
-    gap: 0.15rem;
-    width: 100%;
-    margin-top: auto;
-    padding-top: 1.1rem;
-    border-top: 1px dashed var(--line-2);
-    font-size: 0.9rem;
-    color: var(--text-2);
-  }
-
-  .edition-price b {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 2rem;
-    line-height: 1.1;
-    color: var(--text);
   }
 
   .table-wrap {

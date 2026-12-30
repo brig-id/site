@@ -6,11 +6,11 @@ export interface NavLink {
 export const GITHUB = "https://github.com/brig-id";
 export const SPEC = "https://github.com/brig-id/spec";
 
-/** The pages that explain brig·id and what it costs. */
+/** The pages that explain brig·id and the terms it is given under. */
 export const PRIMARY: NavLink[] = [
   { href: "/features/", label: "Features" },
   { href: "/identities/", label: "Identities" },
-  { href: "/pricing/", label: "Pricing" },
+  { href: "/open/", label: "Free & open" },
   { href: "/compare/", label: "Compare" },
 ];
 
@@ -27,7 +27,7 @@ export const SECONDARY: NavLink[] = [
  * Where "Contact us" leads. brig·id has no public address yet: the
  * organisation's support file sends organisation-level questions to the
  * `.github` repository. Replace this with a `mailto:` when one exists, and
- * adjust the sentence on the pricing page that says the channel is public.
+ * adjust the sentence of `/open/` that says the channel is public.
  */
 export const CONTACT = {
   href: "https://github.com/brig-id/.github/issues/new",

@@ -1,0 +1,365 @@
+---
+import Base from "~/layouts/Base.astro";
+import Icon from "~/components/Icon.astro";
+import StatusTag from "~/components/StatusTag.astro";
+import { feature } from "~/data/features";
+import { CONTACT } from "~/data/nav";
+
+const commitments = [
+  {
+    id: "free",
+    icon: "gift-duotone",
+    hue: "green",
+    title: "Free, at every size",
+    text: "seedling, grove and forest cost nothing: for one person, for an association, for a company. There is no paid edition, no feature kept for those who pay, and no ceiling on accounts.",
+  },
+  {
+    id: "open",
+    icon: "book-open-text-duotone",
+    hue: "cyan",
+    title: "Open, and it cannot be closed",
+    text: "The code is public under the AGPL-3.0, next to its specification. Whoever changes it and runs it for others shares the changes. There is no other licence to buy, and contributors keep their rights: nobody, the project included, can take it closed.",
+  },
+  {
+    id: "standards",
+    icon: "plugs-connected-duotone",
+    hue: "amber",
+    title: "Built on standards that exist",
+    text: "You sign in with a passkey (WebAuthn), and websites use OpenID Connect, with the libraries they already have. Nothing here is a format of our own that would hold a website or a person.",
+  },
+  {
+    id: "nothing-collected",
+    icon: "eye-slash-duotone",
+    hue: "violet",
+    title: "Nothing collected",
+    text: "A server computes no profile and measures no audience. It reports nothing to the project: no telemetry, no usage statistics. This site sets no cookie and loads nothing from anyone else.",
+  },
+];
+
+const questions = [
+  {
+    q: "Is it really free?",
+    a: "Yes. seedling, grove and forest are free software under the AGPL-3.0: the code is public, the licence sets no limit on accounts or on who may run it, and there is no other licence to buy.",
+  },
+  {
+    q: "Will it stay free?",
+    a: "The licence cannot be taken back from what is published, and the project asks no contributor to hand over their rights. Nobody can decide alone to close the code, and that includes the project.",
+  },
+  {
+    q: "We are an association. What do we pay?",
+    a: "Nothing. A community or an association is what grove is for, on a machine of its own; a small one can start on a seedling.",
+  },
+  {
+    q: "We are a company. What do we pay?",
+    a: "Nothing for the software: forest is free software like the others. If you want a server run for you, on a dedicated infrastructure and with commitments, that is a service, and it is the only kind of thing that could be paid. Talk to us.",
+  },
+  {
+    q: "My server or someone else's: what changes for my privacy?",
+    a: "Whoever runs the server knows which identities belong to which account. On your own server that is you; on another, it is whoever runs it. Websites learn nothing more either way, but self-hosting remains the reference.",
+  },
+  {
+    q: "Is it finished?",
+    a: "No. brig·id is a preview: it works, it has not been audited by an independent party yet, and it will still change. Each feature on this site says whether it exists.",
+  },
+];
+---
+
+<Base
+  title="Free and open"
+  description="brig·id is free software, for anyone and at any size, under the AGPL-3.0. It is built on open standards, collects nothing, and nobody can take it closed. What this covers, and what could one day be paid for."
+>
+  <section class="page-hero">
+    <div class="shell">
+      <p class="eyebrow">Free and open</p>
+      <h1>
+        Free, open, and <span class="accent spectrum nowrap">staying so.</span>
+      </h1>
+      <p class="lead">
+        brig·id is free software. Anyone may run it, at any size, for nothing,
+        and nobody can take that back, the project included. Signing in is
+        something everything else rests on: it should belong to no one.
+      </p>
+    </div>
+  </section>
+
+  <!-- Commitments -->
+  <section class="section" id="commitments">
+    <div class="shell">
+      <ol class="commitments">
+        {commitments.map((item) => (
+          <li class:list={["card", "commitment", `hue-${item.hue}`, "rise"]}>
+            <span class="commitment-icon">
+              <Icon name={item.icon} />
+            </span>
+            <h2>{item.title}</h2>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="after links rise">
+        <a class="link-arrow" href="/editions/">
+          Compare seedling, grove and forest
+          <Icon name="arrow-right" />
+        </a>
+        <a class="link-arrow" href="/developers/servers/">
+          Install a server
+          <Icon name="arrow-right" />
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- What could be paid -->
+  <section class="section" id="paid">
+    <div class="shell-narrow">
+      <header class="section-head rise">
+        <p class="eyebrow">And tomorrow</p>
+        <h2>
+          What could be <span class="accent">paid.</span>
+        </h2>
+        <p class="lead">
+          Nothing is for sale today. If something is one day, it will be a
+          service around the software, never the software.
+        </p>
+      </header>
+      <div class="prose rise">
+        <p>
+          An organisation may want a server run for it, on a dedicated or
+          specific infrastructure, with commitments on availability and on
+          updates. That is work, and those who ask for it could pay for it.
+        </p>
+        <p>
+          It would be the same software, from the same public code.
+          <strong>
+            Nothing that protects an account or an identity will ever be a paid
+            option.
+          </strong>
+        </p>
+        <p>
+          For people, signing in is meant to stay free: on a server of your own,
+          on one a community runs, or on a public one the project intends to
+          keep open.
+          <StatusTag status={feature("cloud").status} />
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it is made -->
+  <section class="section" id="made">
+    <div class="shell-narrow">
+      <header class="section-head rise">
+        <p class="eyebrow">In the open, all of it</p>
+        <h2>
+          How it is <span class="accent">made.</span>
+        </h2>
+        <p class="lead">
+          Open also means saying who writes the code, with what, and who pays.
+        </p>
+      </header>
+      <div class="prose rise">
+        <p>
+          brig·id is designed and directed by one person, its author, who is not
+          paid for it. It has no investor and no customer to answer to.
+        </p>
+        <p>
+          <strong>
+            Most of its code, its tests and its documentation, this site
+            included, were written with a generative AI coding assistant
+          </strong>
+          (Claude, by Anthropic) working under the author's direction. What the
+          software does and how it protects people are the author's decisions,
+          written in a public specification. Every change is a pull request that
+          only the author merges, and most commits written with the assistant
+          say so in their message.
+        </p>
+        <p>
+          What checks the code does not depend on who typed it: tests, static
+          analysis, dependency audits and fuzzing run on every change, and the
+          cryptography is compared with the published test vectors of the
+          standards it follows. An independent security audit has not happened
+          yet.
+          <StatusTag status={feature("external-audit").status} />
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section class="section">
+    <div class="shell-narrow">
+      <header class="section-head rise">
+        <p class="eyebrow">Questions</p>
+        <h2>
+          Before you <span class="accent">ask.</span>
+        </h2>
+      </header>
+      <div class="faq">
+        {questions.map((item) => (
+          <details class="rise">
+            <summary>
+              {item.q}
+              <Icon name="plus" />
+            </summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="shell">
+      <div class="contact card rise">
+        <h2>
+          Talk to <span class="accent spectrum">us.</span>
+        </h2>
+        <p class="lead">
+          For a server run for your organisation, or anything this page does not
+          answer.
+        </p>
+        <a class="btn btn-primary" href={CONTACT.href}>
+          Contact us
+          <Icon name="arrow-up-right" />
+        </a>
+        {CONTACT.isPublic && (
+          <p class="contact-fine">
+            For now this opens an issue on GitHub, which is public.
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .commitments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .commitment {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: clamp(1.5rem, 2.8vw, 2.1rem);
+  }
+
+  .commitment-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.4rem;
+    border: 1px solid color-mix(in srgb, var(--hue) 35%, transparent);
+    border-radius: 0.95rem;
+    background: color-mix(in srgb, var(--hue) 10%, transparent);
+    color: var(--hue);
+    font-size: 1.65rem;
+  }
+
+  .commitment h2 {
+    font-size: 1.45rem;
+    letter-spacing: -0.025em;
+  }
+
+  .commitment p {
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .after {
+    margin-top: 2rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+  }
+
+  .prose :global(.tag) {
+    margin-left: 0.35rem;
+    vertical-align: middle;
+  }
+
+  .faq {
+    border-top: 1px solid var(--line);
+  }
+
+  .faq details {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    font-size: 1.12rem;
+    font-weight: 540;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary :global(.icon) {
+    color: var(--text-3);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .faq details[open] summary :global(.icon) {
+    transform: rotate(45deg);
+    color: var(--amber);
+  }
+
+  .faq details p {
+    max-width: 40rem;
+    padding-bottom: 1.4rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .contact {
+    display: grid;
+    justify-items: center;
+    gap: 1.3rem;
+    padding: clamp(2.5rem, 7vw, 5rem) var(--gutter);
+    text-align: center;
+    background:
+      radial-gradient(
+        40rem 20rem at 50% 115%,
+        rgb(255 182 92 / 0.2),
+        transparent 70%
+      ),
+      var(--bg-1);
+  }
+
+  .contact h2 {
+    font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+  }
+
+  .contact .lead {
+    max-width: 32rem;
+  }
+
+  .contact-fine {
+    max-width: 30rem;
+    font-size: 0.88rem;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 60rem) {
+    .commitments {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

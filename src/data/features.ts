@@ -349,14 +349,14 @@ export const FEATURES: Feature[] = [
   {
     id: "cloud",
     group: "hosting",
-    title: "brig·id Cloud: hosted for you",
+    title: "A public server, free for people",
     summary:
-      "The same software, run for people and teams who would rather not operate a server. Personal use is meant to stay free.",
+      "The same software, on a server the project looks after, for people who would rather not run one. Signing in there is meant to stay free.",
     detail:
-      "Not started. A hosted server knows which identities are yours, like any server: self-hosting stays the reference.",
+      "Not open yet. A server run by someone else knows which identities are yours, like any server: self-hosting stays the reference.",
     status: "planned",
     icon: "cloud-duotone",
-    ref: { label: "Pricing", href: "/pricing/" },
+    ref: { label: "Free and open", href: "/open/" },
   },
   {
     id: "server-map",

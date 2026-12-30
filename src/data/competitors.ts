@@ -2,7 +2,7 @@
 //
 // Rules of these pages:
 // - Every entry says where the other product is ahead (`ahead` is never
-//   empty): most of them are mature, and brig·id is pre-beta.
+//   empty): most of them are mature, and brig·id is a preview.
 // - A fact about someone else's product comes from its own documentation or
 //   repository, listed in `sources`. What could not be confirmed is marked
 //   "unknown", not guessed.
@@ -123,7 +123,7 @@ export const BRIGID = {
   what: "A self-hosted identity server where one private account holds several identities, each shown to the websites you choose.",
   licence: "AGPL-3.0",
   maturity:
-    "Pre-beta and not audited. Websites can sign people in with it; they receive an identifier and nothing else yet.",
+    "A preview, not audited. Websites can sign people in with it; they receive an identifier and nothing else yet.",
   selfHost: {
     verdict: "yes",
     short: "Yes",
