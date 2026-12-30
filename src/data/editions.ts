@@ -1,6 +1,6 @@
 // The three editions of the server, and what is decided about each. They do
 // not differ in what an identity is, nor in what they cost: all three are free
-// software. They differ by who runs them and by what an outage costs. The three
+// software, and none has a price. They differ by who runs them and by what an outage costs. The three
 // have a release (forest's first is 0.1.0): a cell describes what is decided,
 // and the page marks each with its status.
 
@@ -8,8 +8,6 @@ export interface Edition {
   id: "seedling" | "grove" | "forest";
   line: string;
   audience: string;
-  price: string;
-  priceNote: string;
 }
 
 export const EDITIONS: Edition[] = [
@@ -17,22 +15,16 @@ export const EDITIONS: Edition[] = [
     id: "seedling",
     line: "The smallest, for you and yours.",
     audience: "Yourself, a family.",
-    price: "Free",
-    priceNote: "Free software, for anyone.",
   },
   {
     id: "grove",
     line: "For a community.",
     audience: "A community or an association.",
-    price: "Free",
-    priceNote: "Free software, like seedling.",
   },
   {
     id: "forest",
     line: "For a company.",
     audience: "A company, in its own infrastructure.",
-    price: "Free",
-    priceNote: "Free software too. Help is what is paid.",
   },
 ];
 
@@ -94,9 +86,9 @@ export const EDITION_ROWS: EditionRow[] = [
     ],
   },
   {
-    label: "Price",
-    why: "What can be paid for is help: support, hosting, extra modules.",
-    cells: ["Free", "Free", "Free"],
+    label: "What it costs",
+    why: "The software is free at every size.",
+    cells: ["Nothing", "Nothing", "Nothing"],
   },
 ];
 

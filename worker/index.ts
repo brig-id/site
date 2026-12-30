@@ -1,4 +1,5 @@
 import { withSecurityHeaders } from "./headers";
+import { MOVED } from "./moved";
 import { buildStatusReport } from "./status";
 
 // The entry module exports the handler and nothing else: workerd refuses any
@@ -53,6 +54,15 @@ export default {
     // One canonical host.
     if (url.hostname === "www.brig.id") {
       url.hostname = "brig.id";
+      return withSecurityHeaders(
+        new Response(null, { status: 301, headers: { Location: url.href } }),
+        url.pathname,
+      );
+    }
+
+    const moved = MOVED[url.pathname];
+    if (moved !== undefined) {
+      url.pathname = moved;
       return withSecurityHeaders(
         new Response(null, { status: 301, headers: { Location: url.href } }),
         url.pathname,

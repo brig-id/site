@@ -8,7 +8,9 @@ This repository is the **public marketing/landing site** for brig·id.
 
 ## What the site is for
 
-brig·id is pre-beta. The site says where the project is going, so it describes
+brig·id is a preview: it works, it is not audited, and it will change. That
+is the word the site uses for where the project stands (not "alpha", "beta" or
+"pre-beta"). The site says where the project is going, so it describes
 features that do not exist yet: **every one carries its status** (`available`,
 `progress`, `planned`), set in `src/data/features.ts` and shown as a tag. Before
 changing a status or writing a new claim, check it against the code and
@@ -33,18 +35,18 @@ there.
 
 ### Layout
 
-| Path                      | Content                                                                                                                                                                                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`              | One file per page: home, `features`, `identities`, `pricing`, `editions`, `compare/` (hub and one page per product), `manifesto`, `history`, `status`, `servers`, `developers/` (a section: `layouts/Developers.astro`, pages in `data/developers.ts`), `404` |
-| `src/data/features.ts`    | Every feature, its group and its status                                                                                                                                                                                                                       |
-| `src/data/competitors.ts` | The products brig·id is compared with, their facts and sources                                                                                                                                                                                                |
-| `src/data/editions.ts`    | seedling, grove and forest: what is decided about each                                                                                                                                                                                                        |
-| `src/data/nav.ts`         | Navigation, and `CONTACT`: where "Contact us" leads                                                                                                                                                                                                           |
-| `src/components/`         | Header, footer, icons, the hero's lens scene                                                                                                                                                                                                                  |
-| `src/lib/derive.ts`       | The per-site identifier demo of `/identities/`                                                                                                                                                                                                                |
-| `worker/`                 | The Cloudflare Worker: security headers, `www` redirect, `/api/status`                                                                                                                                                                                        |
-| `scripts/check-dist.mjs`  | Fails the build if a page needs an inline script or style                                                                                                                                                                                                     |
-| `scripts/og/og.html`      | Source of `public/og.png`                                                                                                                                                                                                                                     |
+| Path                      | Content                                                                                                                                                                                                                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`              | One file per page: home, `features`, `identities`, `open` (free and open), `editions`, `compare/` (hub and one page per product), `manifesto`, `history`, `status`, `servers`, `developers/` (a section: `layouts/Developers.astro`, pages in `data/developers.ts`), `404` |
+| `src/data/features.ts`    | Every feature, its group and its status                                                                                                                                                                                                                                    |
+| `src/data/competitors.ts` | The products brig·id is compared with, their facts and sources                                                                                                                                                                                                             |
+| `src/data/editions.ts`    | seedling, grove and forest: what is decided about each                                                                                                                                                                                                                     |
+| `src/data/nav.ts`         | Navigation, and `CONTACT`: where "Contact us" leads                                                                                                                                                                                                                        |
+| `src/components/`         | Header, footer, icons, the hero's lens scene                                                                                                                                                                                                                               |
+| `src/lib/derive.ts`       | The per-site identifier demo of `/identities/`                                                                                                                                                                                                                             |
+| `worker/`                 | The Cloudflare Worker: security headers, `www` redirect, pages that moved (`moved.ts`), `/api/status`                                                                                                                                                                      |
+| `scripts/check-dist.mjs`  | Fails the build if a page needs an inline script or style                                                                                                                                                                                                                  |
+| `scripts/og/og.html`      | Source of `public/og.png`                                                                                                                                                                                                                                                  |
 
 ### Voice
 
@@ -53,7 +55,7 @@ there.
   data (no name, no email, no password, no profile); what others see always
   belongs to an identity.
 - The pages that present the product (`features`, `identities`, `history`,
-  `pricing`, `editions`) do not link to GitHub for their evidence, and never to
+  `open`, `editions`) do not link to GitHub for their evidence, and never to
   decision records. Links to the source belong in the footer, and on
   `/developers/`, which is written for people who integrate or run brig·id and
   links to the specification, the install guide and the demo's source.
@@ -68,7 +70,7 @@ there.
 worth finding. The rules, enforced in part by `src/data/competitors.spec.ts`:
 
 - Every product lists where it is **ahead** of brig·id. Most are mature and
-  brig·id is pre-beta: say so.
+  brig·id is a preview: say so.
 - A fact about another product comes from its own documentation or repository,
   linked in `sources`. What cannot be confirmed is `unknown` ("Not confirmed"),
   never a guess.
@@ -76,25 +78,26 @@ worth finding. The rules, enforced in part by `src/data/competitors.spec.ts`:
 - `CHECKED` is the date the sources were last read: change it when you re-read
   them, not when you reword a sentence.
 
-### Pricing and editions
+### Free and open, and editions
 
-Nothing is sold yet. `/pricing/` and `/editions/` describe the intended model.
+Nothing is sold, and the site shows **no price, no plan and no "pricing"
+page**. `/open/` says under which terms brig·id is given, and `/editions/`
+describes the three servers.
 
-- **Hosted (brig·id Cloud), shown first:** Personal is free for ever, with
-  limits stated as a safeguard (1 account per person, 5 identities, 10 connected
-  websites) and not enforced at the start; Team and Enterprise on quotation.
-- **Self-hosted:** three editions, **all free software (AGPL-3.0)**: seedling
-  for oneself or a family, grove for a community or an association on **one**
-  machine of its own, forest for a company. They differ by who runs them and by
+- **Free at every size.** seedling for oneself or a family, grove for a
+  community or an association on **one** machine of its own, forest for a
+  company: **all free software (AGPL-3.0)**. They differ by who runs them and by
   what an outage costs, not by features. **No volumes and no test figures on
   the site**: an edition is presented by the situation it is for.
-- **What is paid**, for any edition: support with guaranteed updates, hosting
-  by the project, and modules that are separate programs. No security feature
-  is ever paid, and there is no commercial licence.
+- **What could be paid one day** is a service around the software, never the
+  software: a server run for an organisation on a dedicated or specific
+  infrastructure, with commitments. No security feature is ever paid, and there
+  is no commercial licence. Say no more than that: no plan names, no amounts.
+- **A public server run by the project**, free for people, is intended and
+  carries `Planned`.
 
-Everything that does not exist carries a `Planned` tag, and an undecided detail
-reads "To be defined". Only the offers above are public: do not add others to
-this repository, which anyone can read.
+Everything that does not exist carries a `Planned` tag. Only what is above is
+public: do not add other offers to this repository, which anyone can read.
 
 ### Content-Security-Policy
 

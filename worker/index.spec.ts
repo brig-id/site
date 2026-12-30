@@ -120,6 +120,16 @@ describe("static pages", () => {
     );
     expect(response.headers.get("Strict-Transport-Security")).not.toBeNull();
   });
+
+  it("redirects a page that moved to its new address, query kept", async () => {
+    const response = await worker.fetch(
+      new Request("https://brig.id/pricing/?a=1"),
+      envServing("unused"),
+      ctx,
+    );
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe("https://brig.id/open/?a=1");
+  });
 });
 
 describe("status report", () => {
